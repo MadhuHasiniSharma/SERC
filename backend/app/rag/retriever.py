@@ -2,10 +2,16 @@
 from qdrant_client import QdrantClient
 from fastembed import TextEmbedding
 
+QDRANT_URL = os.getenv("QDRANT_URL", "").rstrip("/")
+QDRANT_API_KEY = os.getenv("QDRANT_API_KEY") or None
 QDRANT_HOST = os.getenv("QDRANT_HOST", "localhost")
 QDRANT_PORT = int(os.getenv("QDRANT_PORT", "6333"))
 
-client = QdrantClient(host=QDRANT_HOST, port=QDRANT_PORT, check_compatibility=False)
+if QDRANT_URL:
+    client = QdrantClient(url=QDRANT_URL, api_key=QDRANT_API_KEY, check_compatibility=False)
+else:
+    client = QdrantClient(host=QDRANT_HOST, port=QDRANT_PORT, check_compatibility=False)
+
 embed_model = TextEmbedding(model_name="sentence-transformers/all-MiniLM-L6-v2")
 
 def query_collection(collection_name: str, query: str, top_k: int = 2):

@@ -4,23 +4,38 @@ from qdrant_client import QdrantClient
 from qdrant_client.models import VectorParams, Distance, PointStruct
 from fastembed import TextEmbedding
 
+QDRANT_URL = os.getenv("QDRANT_URL", "").rstrip("/")
+QDRANT_API_KEY = os.getenv("QDRANT_API_KEY") or None
 QDRANT_HOST = os.getenv("QDRANT_HOST", "localhost")
 QDRANT_PORT = int(os.getenv("QDRANT_PORT", "6333"))
 
-client = QdrantClient(host=QDRANT_HOST, port=QDRANT_PORT, check_compatibility=False)
+if QDRANT_URL:
+    client = QdrantClient(url=QDRANT_URL, api_key=QDRANT_API_KEY, check_compatibility=False)
+else:
+    client = QdrantClient(host=QDRANT_HOST, port=QDRANT_PORT, check_compatibility=False)
+
 embed_model = TextEmbedding(model_name="sentence-transformers/all-MiniLM-L6-v2")
 
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 COLLECTIONS = {
-    "mitre_knowledge": r"D:\SERC\data\mitre\enterprise-attack.json",
-    "nist_knowledge": r"D:\SERC\data\nist\nist_csf_2.0.json",
-    "general_ir_knowledge": r"D:\SERC\data\playbooks\ir_playbooks.json"
+    "mitre_knowledge": os.path.join(BASE_DIR, "data", "mitre", "enterprise-attack.json"),
+    "nist_knowledge": os.path.join(BASE_DIR, "data", "nist", "nist_csf_2.0.json"),
+    "general_ir_knowledge": os.path.join(BASE_DIR, "data", "playbooks", "ir_playbooks.json")
 }
 
 def init_collection(name: str):
-    client.recreate_collection(
-        collection_name=name,
-        vectors_config=VectorParams(size=384, distance=Distance.COSINE),
-    )
+    if hasattr(client, "collection_exists"):
+        if client.collection_exists(collection_name=name):
+            client.delete_collection(collection_name=name)
+        client.create_collection(
+            collection_name=name,
+            vectors_config=VectorParams(size=384, distance=Distance.COSINE),
+        )
+    else:
+        client.recreate_collection(
+            collection_name=name,
+            vectors_config=VectorParams(size=384, distance=Distance.COSINE),
+        )
     print(f"Collection '{name}' initialized.")
 
 def ingest():
@@ -72,7 +87,7 @@ def ingest():
             PointStruct(
                 id=i,
                 vector=embeddings[i].tolist(),
-                payload=docs[i]["metadata"]
+                payload={"text": docs[i]["text"], **docs[i]["metadata"]}
             )
             for i in range(len(docs))
         ]
