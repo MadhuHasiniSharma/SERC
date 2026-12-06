@@ -25,11 +25,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-QDRANT_URL = os.getenv("QDRANT_URL", "http://localhost:6333")
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
+QDRANT_URL = os.getenv("QDRANT_URL", "http://localhost:6333").rstrip("/")
+QDRANT_API_KEY = os.getenv("QDRANT_API_KEY") or None
+OLLAMA_URL = (os.getenv("OLLAMA_BASE_URL") or os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")).rstrip("/")
 DEFAULT_MODEL = os.getenv("OLLAMA_MODEL", "mistral")  # Set to "llama3.2" if you pulled llama3.2
 
-qdrant = QdrantClient(url=QDRANT_URL)
+qdrant = QdrantClient(url=QDRANT_URL, api_key=QDRANT_API_KEY)
 embedder = TextEmbedding(model_name="sentence-transformers/all-MiniLM-L6-v2")
 
 # ==============================================================================
@@ -266,29 +267,24 @@ seed_default_events()
 # ==============================================================================
 # 4. TRI-COLLECTION RAG ENGINE
 # ==============================================================================
+def _query_collection(collection_name: str, query_vector: List[float], limit: int = 2) -> List[str]:
+    try:
+        if hasattr(qdrant, "query_points"):
+            res = qdrant.query_points(collection_name=collection_name, query=query_vector, limit=limit)
+            hits = res.points
+        else:
+            hits = qdrant.search(collection_name=collection_name, query_vector=query_vector, limit=limit)
+        return [hit.payload.get("text", "") for hit in hits if hit.payload]
+    except Exception:
+        return []
+
 def retrieve_tri_collection_context(query_text: str) -> Dict[str, List[str]]:
     query_vector = list(embedder.embed([query_text]))[0].tolist()
-    context = {"mitre": [], "nist": [], "ir_playbooks": []}
-
-    try:
-        mitre_hits = qdrant.search(collection_name="mitre_knowledge", query_vector=query_vector, limit=2)
-        context["mitre"] = [hit.payload.get("text", "") for hit in mitre_hits if hit.payload]
-    except Exception:
-        pass
-
-    try:
-        nist_hits = qdrant.search(collection_name="nist_knowledge", query_vector=query_vector, limit=2)
-        context["nist"] = [hit.payload.get("text", "") for hit in nist_hits if hit.payload]
-    except Exception:
-        pass
-
-    try:
-        ir_hits = qdrant.search(collection_name="general_ir_knowledge", query_vector=query_vector, limit=2)
-        context["ir_playbooks"] = [hit.payload.get("text", "") for hit in ir_hits if hit.payload]
-    except Exception:
-        pass
-
-    return context
+    return {
+        "mitre": _query_collection("mitre_knowledge", query_vector, limit=2),
+        "nist": _query_collection("nist_knowledge", query_vector, limit=2),
+        "ir_playbooks": _query_collection("general_ir_knowledge", query_vector, limit=2),
+    }
 
 # ==============================================================================
 # 5. LOCAL OLLAMA INFERENCE CONTROLLER
@@ -296,7 +292,7 @@ def retrieve_tri_collection_context(query_text: str) -> Dict[str, List[str]]:
 async def query_local_ollama(prompt: str) -> str:
     """Invokes local Ollama mistral model with deterministic parameters."""
     payload = {
-        "model": "mistral",
+        "model": DEFAULT_MODEL,
         "prompt": prompt,
         "stream": False,
         "options": {
