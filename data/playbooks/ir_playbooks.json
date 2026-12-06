@@ -1,0 +1,56 @@
+﻿[
+  {
+    "incident_type": "Credential Access / LSASS Dumping",
+    "mitre_technique": "T1003.001",
+    "nist_function": "RS.MI",
+    "containment_steps": [
+      "Quarantine affected host from local subnet via EDR network isolation.",
+      "Capture forensic RAM dump before process termination to preserve memory evidence.",
+      "Terminate unauthorized processes accessing lsass.exe."
+    ],
+    "eradication_steps": [
+      "Identify and delete all dropped execution binaries and scripts from Temp and AppData directories.",
+      "Scan endpoint for persistence mechanisms including Run keys, scheduled tasks, and rogue WMI subscriptions."
+    ],
+    "recovery_steps": [
+      "Perform enterprise-wide password and Kerberos Ticket Granting Ticket (krbtgt) reset.",
+      "Re-enable network adapter under enhanced telemetry logging mode."
+    ]
+  },
+  {
+    "incident_type": "Command and Scripting: Malicious PowerShell",
+    "mitre_technique": "T1059.001",
+    "nist_function": "RS.MI",
+    "containment_steps": [
+      "Isolate host via EDR network containment.",
+      "Kill powershell.exe or cmd.exe processes executing obfuscated or base64 arguments.",
+      "Block outbound command-and-control IP and domain at boundary firewall."
+    ],
+    "eradication_steps": [
+      "Decode and inspect script blocks captured in Windows Event ID 4104.",
+      "Remove malicious registry entries, scheduled tasks, or services installed by the payload."
+    ],
+    "recovery_steps": [
+      "Enforce PowerShell Constrained Language Mode and AppLocker script execution policies.",
+      "Restore any modified system configuration files from validated backups."
+    ]
+  },
+  {
+    "incident_type": "Exfiltration Over Web Service",
+    "mitre_technique": "T1567",
+    "nist_function": "RS.MI",
+    "containment_steps": [
+      "Revoke active web session tokens, API keys, and cloud credentials for affected accounts.",
+      "Block external destination URI/IP at perimeter proxy and egress firewall.",
+      "Isolate host initiating large outbound data bursts."
+    ],
+    "eradication_steps": [
+      "Audit cloud and web service access logs to determine scope and size of exfiltrated data.",
+      "Identify staging folders or archive files (.zip, .7z) created prior to transfer."
+    ],
+    "recovery_steps": [
+      "Rotate cloud storage keys and enforce multi-factor authentication conditional access.",
+      "Notify relevant privacy and compliance officers per regulatory reporting guidelines."
+    ]
+  }
+]

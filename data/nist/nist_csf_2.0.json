@@ -1,0 +1,93 @@
+﻿[
+  {
+    "function": "GOVERN",
+    "function_id": "GV",
+    "category": "Organizational Context",
+    "category_id": "GV.OC",
+    "description": "The circumstances — mission, stakeholder expectations, dependencies, and legal, regulatory, and contractual requirements — surrounding the organization's cybersecurity risk decisions are understood."
+  },
+  {
+    "function": "GOVERN",
+    "function_id": "GV",
+    "category": "Risk Management Strategy",
+    "category_id": "GV.RM",
+    "description": "The organization's priorities, constraints, risk tolerance, and assumptions are established, communicated, and used to support operational risk decisions."
+  },
+  {
+    "function": "IDENTIFY",
+    "function_id": "ID",
+    "category": "Asset Management",
+    "category_id": "ID.AM",
+    "description": "The data, hardware, software, systems, facilities, services, and people that enable the organization to achieve business purposes are identified and managed consistent with their relative importance to organizational objectives."
+  },
+  {
+    "function": "PROTECT",
+    "function_id": "PR",
+    "category": "Identity Management, Authentication, and Access Control",
+    "category_id": "PR.AA",
+    "description": "Access to physical and logical assets is limited to authorized users, services, and hardware, and managed commensurate with the assessed risk of unauthorized access."
+  },
+  {
+    "function": "PROTECT",
+    "function_id": "PR",
+    "category": "Data Security",
+    "category_id": "PR.DS",
+    "description": "Data and information are managed consistent with the organization's risk strategy to protect confidentiality, integrity, and availability."
+  },
+  {
+    "function": "DETECT",
+    "function_id": "DE",
+    "category": "Continuous Monitoring",
+    "category_id": "DE.CM",
+    "description": "Assets are monitored to find anomalies, indicators of compromise, and other potentially adverse events."
+  },
+  {
+    "function": "DETECT",
+    "function_id": "DE",
+    "category": "Adverse Event Analysis",
+    "category_id": "DE.AE",
+    "description": "Anomalies, indicators of compromise, and other adverse events are analyzed to determine their nature and potential impact."
+  },
+  {
+    "function": "RESPOND",
+    "function_id": "RS",
+    "category": "Incident Management",
+    "category_id": "RS.MA",
+    "description": "Incidents are investigated and evaluated to ensure an appropriate response and confirm that incidents are contained and eradicated."
+  },
+  {
+    "function": "RESPOND",
+    "function_id": "RS",
+    "category": "Incident Analysis",
+    "category_id": "RS.AN",
+    "description": "Investigations are conducted to ensure adequate response and support for recovery activities."
+  },
+  {
+    "function": "RESPOND",
+    "function_id": "RS",
+    "category": "Incident Response Reporting and Communication",
+    "category_id": "RS.CO",
+    "description": "Response activities are coordinated with internal and external stakeholders, including external support from law enforcement or regulators."
+  },
+  {
+    "function": "RESPOND",
+    "function_id": "RS",
+    "category": "Incident Mitigation",
+    "category_id": "RS.MI",
+    "description": "Activities are performed to prevent expansion of an event, mitigate its effects, and eradicate the incident."
+  },
+  {
+    "function": "RECOVER",
+    "function_id": "RC",
+    "category": "Incident Recovery Plan Execution",
+    "category_id": "RC.RP",
+    "description": "Restoration activities are performed to ensure operational availability of systems and services affected by cybersecurity incidents."
+  },
+  {
+    "function": "RECOVER",
+    "function_id": "RC",
+    "category": "Incident Recovery Communication",
+    "category_id": "RC.CO",
+    "description": "Restoration and recovery activities and outcomes are communicated to internal stakeholders and executive leadership."
+  }
+]
