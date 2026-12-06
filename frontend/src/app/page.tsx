@@ -85,7 +85,7 @@ const SCENARIOS = [
   { id: 'T1070.001', label: '[Defense Evasion] T1070.001 - Clear Windows Event Logs' },
 ];
 
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000').replace(/\/+$/, '');
+const API_BASE_URL = ((process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000').replace(/\/+$/, '')).replace(/\/+$/, '');
 
 export default function Dashboard() {
   const [events, setEvents] = useState<SecurityEvent[]>([]);
@@ -620,7 +620,7 @@ export default function Dashboard() {
                 >
                   <div className="flex items-center gap-1.5 mb-1 text-[10px] text-slate-500">
                     <span>{msg.sender === 'user' ? 'SecAnalyst' : 'SERC Copilot'}</span>
-                    <span>•</span>
+                    <span>ï¿½</span>
                     <span>{msg.timestamp}</span>
                   </div>
                   <div
