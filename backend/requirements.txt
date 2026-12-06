@@ -1,0 +1,8 @@
+﻿fastapi
+uvicorn[standard]
+pydantic
+qdrant-client
+fastembed
+httpx
+requests
+python-dotenv

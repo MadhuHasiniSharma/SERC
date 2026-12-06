@@ -85,6 +85,8 @@ const SCENARIOS = [
   { id: 'T1070.001', label: '[Defense Evasion] T1070.001 - Clear Windows Event Logs' },
 ];
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+
 export default function Dashboard() {
   const [events, setEvents] = useState<SecurityEvent[]>([]);
   const [selectedEvent, setSelectedEvent] = useState<SecurityEvent | null>(null);
@@ -109,7 +111,7 @@ export default function Dashboard() {
 
   const fetchEvents = async () => {
     try {
-      const res = await fetch('http://localhost:8000/api/v1/events');
+      const res = await fetch(`${API_BASE_URL}/api/v1/events`);
       if (res.ok) {
         const data = await res.json();
         const incoming = data.events || [];
@@ -129,7 +131,7 @@ export default function Dashboard() {
     setAnalysis(null);
 
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/events/${alert.id}/analyze`, {
+      const res = await fetch(`${API_BASE_URL}/api/v1/events/${alert.id}/analyze`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -139,7 +141,7 @@ export default function Dashboard() {
       });
 
       if (!res.ok) {
-        const fallbackRes = await fetch('http://localhost:8000/api/v1/analyze', {
+        const fallbackRes = await fetch(`${API_BASE_URL}/api/v1/analyze`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -173,7 +175,7 @@ export default function Dashboard() {
   const handleEmulateScenario = async (techniqueId: string) => {
     if (!techniqueId) return;
     try {
-      const res = await fetch('http://localhost:8000/api/v1/emulate', {
+      const res = await fetch(`${API_BASE_URL}/api/v1/emulate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ technique_id: techniqueId }),
@@ -194,7 +196,7 @@ export default function Dashboard() {
     if (!selectedEvent) return;
     setIsolatingHost(true);
     try {
-      const res = await fetch('http://localhost:8000/api/v1/active-response', {
+      const res = await fetch(`${API_BASE_URL}/api/v1/active-response`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -243,7 +245,7 @@ export default function Dashboard() {
     setChatLoading(true);
 
     try {
-      const res = await fetch('http://localhost:8000/api/v1/chat', {
+      const res = await fetch(`${API_BASE_URL}/api/v1/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
